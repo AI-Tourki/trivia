@@ -27,4 +27,18 @@ This project does **not** use a database or a backend service.
 
 ## Getting started
 
-Setup instructions will be added once the app is scaffolded.
+Requires Node.js 20.9 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the development server |
+| `npm run build` | Builds the app for production |
+| `npm start` | Runs the production build |
+| `npm run lint` | Checks the code with ESLint |
