@@ -53,3 +53,5 @@ Then open http://localhost:3000.
 | `npm run build` | Builds the app for production |
 | `npm start` | Runs the production build |
 | `npm run lint` | Checks the code with ESLint |
+| `npm test` | Runs the unit tests once (Vitest) |
+| `npm run test:watch` | Re-runs tests on every save |
