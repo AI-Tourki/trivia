@@ -2,14 +2,15 @@
 
 A single-player trivia game for the web, in Arabic and English.
 
-## Status
+Category: **Entertainment: Cartoon & Animations**.
 
-🚧 Early development: the project is being set up and there is no playable version yet.
+## Features
 
-## Features (planned)
-
-- Single player
-- Arabic (right-to-left) and English (left-to-right)
+- Single player, 5 questions, 4 answers each
+- Instant right/wrong feedback after every answer, with the correct answer shown
+- Score always visible, with a progress bar
+- Final score screen with a **Play again** button
+- Arabic (right-to-left, default) and English (left-to-right), switchable at any time
 
 ## Tech stack
 
@@ -21,9 +22,19 @@ A single-player trivia game for the web, in Arabic and English.
 
 This project does **not** use a database or a backend service.
 
-- **Questions** are stored in the code as a TypeScript file, so adding or editing a question means a code change and a redeploy.
-- **Scores** are only saved in the player's browser (`localStorage`), so they stay on that device and are lost if the browser data is cleared.
+- **Questions** are stored in the code in `src/data/questions.ts`, so adding or editing a question means a code change and a redeploy.
+- **Scores** only live in memory while you play. Refreshing the page starts a new game.
 - **No accounts and no shared leaderboard**: nothing is sent to a server.
+
+## Project structure
+
+| Path | What it holds |
+| --- | --- |
+| `src/data/questions.ts` | The 5 questions, in Arabic and English |
+| `src/lib/triviaGame.ts` | Game rules as a pure reducer (no React) |
+| `src/lib/i18n.ts` | UI text in both languages |
+| `src/hooks/useTriviaGame.ts` | Connects the game rules to React |
+| `src/components/` | Reusable UI: `QuestionCard`, `AnswerButton`, `ScoreBoard`, `ResultScreen`, ... |
 
 ## Getting started
 
@@ -42,3 +53,5 @@ Then open http://localhost:3000.
 | `npm run build` | Builds the app for production |
 | `npm start` | Runs the production build |
 | `npm run lint` | Checks the code with ESLint |
+| `npm test` | Runs the unit tests once (Vitest) |
+| `npm run test:watch` | Re-runs tests on every save |

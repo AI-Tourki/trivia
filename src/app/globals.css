@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --font-sans: var(--font-baloo), system-ui, sans-serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-ink: #1a1a2e;
+  --color-sun: #ffd23f;
+  --color-coral: #e8505b;
+  --color-sky-page: #8fd3fe;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --shadow-cartoon: 4px 4px 0 var(--color-ink);
+  --shadow-cartoon-lg: 6px 6px 0 var(--color-ink);
+
+  --animate-pop: pop 300ms ease-out;
+  --animate-shake: shake 400ms ease-in-out;
+
+  @keyframes pop {
+    0% { transform: scale(0.95); }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-sky-page);
+  /* Polka dots: a light, cartoon-style texture. */
+  background-image: radial-gradient(rgb(255 255 255 / 0.35) 2px, transparent 2px);
+  background-size: 24px 24px;
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
