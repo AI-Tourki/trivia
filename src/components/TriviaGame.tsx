@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LOCALE_DIRECTION, UI_TEXT, type Locale } from "@/lib/i18n";
 import { useTriviaQuestions } from "@/hooks/useTriviaQuestions";
+import { AiQuizMode } from "@/components/AiQuizMode";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { QuestionsLoading } from "@/components/QuestionsLoading";
 import { QuestionsProblem } from "@/components/QuestionsProblem";
@@ -10,6 +11,7 @@ import { TriviaRound } from "@/components/TriviaRound";
 
 export function TriviaGame() {
   const [locale, setLocale] = useState<Locale>("ar");
+  const [mode, setMode] = useState<"live" | "ai">("live");
   const questions = useTriviaQuestions();
 
   return (
@@ -22,9 +24,25 @@ export function TriviaGame() {
         <LanguageToggle locale={locale} onToggle={() => setLocale(locale === "ar" ? "en" : "ar")} />
       </header>
 
-      {questions.status === "loading" && <QuestionsLoading locale={locale} />}
+      <div role="group" className="grid grid-cols-2 gap-2 rounded-full border-[3px] border-ink bg-white p-1 shadow-cartoon">
+        {(["live", "ai"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={mode === option}
+            onClick={() => setMode(option)}
+            className="min-h-11 rounded-full px-4 font-bold text-ink transition-colors duration-200 aria-pressed:bg-sun hover:bg-sky-50 aria-pressed:hover:bg-sun focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-400"
+          >
+            {option === "live" ? UI_TEXT.modeLive[locale] : UI_TEXT.modeAi[locale]}
+          </button>
+        ))}
+      </div>
 
-      {(questions.status === "error" || questions.status === "empty") && (
+      {mode === "ai" && <AiQuizMode locale={locale} />}
+
+      {mode === "live" && questions.status === "loading" && <QuestionsLoading locale={locale} />}
+
+      {mode === "live" && (questions.status === "error" || questions.status === "empty") && (
         <QuestionsProblem
           kind={questions.status}
           locale={locale}
@@ -33,7 +51,7 @@ export function TriviaGame() {
         />
       )}
 
-      {questions.status === "ready" && (
+      {mode === "live" && questions.status === "ready" && (
         <>
           {questions.source === "offline" && (
             <p role="status" className="rounded-2xl border-[3px] border-ink bg-sun px-4 py-3 font-semibold text-ink">

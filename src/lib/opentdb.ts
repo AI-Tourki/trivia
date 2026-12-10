@@ -1,6 +1,7 @@
 import type { TriviaQuestion } from "@/data/questions";
 import arabicTranslations from "@/data/opentdb/anime-easy.ar.json";
 import { emojiForQuestion } from "@/data/opentdb/anime-emoji";
+import { orderAnswers } from "@/lib/answerOrder";
 
 const ARABIC_TRANSLATIONS: Record<string, string> = arabicTranslations;
 
@@ -31,16 +32,6 @@ export class OpenTdbError extends Error {
   }
 }
 
-// Fisher–Yates; `random` is injectable so tests are predictable.
-function shuffle<T>(items: T[], random: () => number): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
 // OpenTDB is English only. Arabic comes from a pre-translated snapshot of the pool
 // (src/data/opentdb/); a question added to OpenTDB later falls back to English.
 function bothLanguages(encoded: string) {
@@ -52,31 +43,22 @@ export function toTriviaQuestions(data: OpenTdbResponse, random: () => number = 
   if (data.response_code === NO_RESULTS) return [];
   if (data.response_code !== 0) throw new OpenTdbError(data.response_code);
 
-  let previousSlot = -1;
-  return data.results
-    .filter((item) => item.incorrect_answers.length === 3)
-    .map((item, index) => {
-      const answers = shuffle([item.correct_answer, ...item.incorrect_answers], random).map(bothLanguages);
-      const correctText = decodeURIComponent(item.correct_answer);
-      let correctIndex = answers.findIndex((answer) => answer.en === correctText);
+  const usable = data.results.filter((item) => item.incorrect_answers.length === 3);
+  const ordered = orderAnswers(
+    usable.map((item) => ({ correct: item.correct_answer, wrong: item.incorrect_answers })),
+    random,
+  );
 
-      // A plain shuffle can land the right answer in the same slot twice in a row; move it one over.
-      if (correctIndex === previousSlot) {
-        const nextSlot = (correctIndex + 1) % answers.length;
-        [answers[correctIndex], answers[nextSlot]] = [answers[nextSlot], answers[correctIndex]];
-        correctIndex = nextSlot;
-      }
-      previousSlot = correctIndex;
-
-      const prompt = bothLanguages(item.question);
-      return {
-        id: `opentdb-${index}`,
-        emoji: emojiForQuestion(prompt.en),
-        prompt,
-        answers: answers as TriviaQuestion["answers"],
-        correctIndex: correctIndex as TriviaQuestion["correctIndex"],
-      };
-    });
+  return usable.map((item, index) => {
+    const prompt = bothLanguages(item.question);
+    return {
+      id: `opentdb-${index}`,
+      emoji: emojiForQuestion(prompt.en),
+      prompt,
+      answers: ordered[index].answers.map(bothLanguages) as TriviaQuestion["answers"],
+      correctIndex: ordered[index].correctIndex as TriviaQuestion["correctIndex"],
+    };
+  });
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
