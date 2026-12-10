@@ -1,5 +1,5 @@
-import { buildSystemPrompt, parseChatRequest } from "@/lib/chat";
-import { askOpenRouter } from "@/lib/openrouter";
+import { FREE_ROUTER_MODEL, buildSystemPrompt, parseChatRequest } from "@/lib/chat";
+import { askOpenRouter, isFinalError } from "@/lib/openrouter";
 
 // Runs on the server only: the browser calls this route, and the key never leaves Vercel.
 // shortcut: waits for the whole reply instead of streaming it word by word; stream it if replies feel slow.
@@ -14,10 +14,12 @@ export async function POST(request: Request) {
   const parsed = parseChatRequest(body);
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
 
-  const result = await askOpenRouter(
-    [{ role: "system", content: buildSystemPrompt(parsed.question) }, ...parsed.messages],
-    { maxTokens: 400, timeoutMs: 30_000 },
-  );
+  const messages = [{ role: "system" as const, content: buildSystemPrompt(parsed.question) }, ...parsed.messages];
+  let result = await askOpenRouter(messages, { maxTokens: 400, timeoutMs: 30_000 });
+  // Our models busy or failing: let OpenRouter pick any other free model.
+  if (!result.ok && !isFinalError(result.error)) {
+    result = await askOpenRouter(messages, { maxTokens: 400, timeoutMs: 30_000, model: FREE_ROUTER_MODEL, fallbackModels: [] });
+  }
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
   return Response.json({ reply: result.text });
 }

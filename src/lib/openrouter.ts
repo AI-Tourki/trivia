@@ -4,6 +4,9 @@ import { CHAT_FALLBACK_MODELS, CHAT_MODEL } from "@/lib/chat";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 type Message = { role: "system" | "user" | "assistant"; content: string };
+// Errors where another model can't help: no key, or the daily limit that every free model shares.
+export const isFinalError = (error: string) => error === "not_configured" || error === "daily_limit";
+
 export type OpenRouterResult = { ok: true; text: string; model: string } | { ok: false; status: number; error: string };
 
 type Options = {
