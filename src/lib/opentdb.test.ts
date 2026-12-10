@@ -80,6 +80,11 @@ describe("toTriviaQuestions", () => {
     expect(question.prompt.ar).toBe(question.prompt.en);
   });
 
+  it("should return no questions when OpenTDB has none to give", () => {
+    expect(toTriviaQuestions({ response_code: 1, results: [] })).toEqual([]);
+    expect(toTriviaQuestions({ response_code: 0, results: [] })).toEqual([]);
+  });
+
   it("should throw when OpenTDB reports an error code", () => {
     expect(() => toTriviaQuestions(RATE_LIMITED)).toThrow(OpenTdbError);
   });

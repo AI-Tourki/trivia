@@ -11,6 +11,7 @@ export const OPENTDB_URL =
 // OpenTDB allows one request per IP every 5 seconds.
 export const RATE_LIMIT_WAIT_MS = 5000;
 const RATE_LIMITED = 5;
+const NO_RESULTS = 1;
 
 type OpenTdbQuestion = {
   question: string;
@@ -47,6 +48,7 @@ function bothLanguages(encoded: string) {
 }
 
 export function toTriviaQuestions(data: OpenTdbResponse, random: () => number = Math.random): TriviaQuestion[] {
+  if (data.response_code === NO_RESULTS) return [];
   if (data.response_code !== 0) throw new OpenTdbError(data.response_code);
 
   let previousSlot = -1;

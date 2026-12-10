@@ -27,7 +27,11 @@ This project does **not** use a database or a backend of its own.
 
 - **Questions** come from the free [Open Trivia DB API](https://opentdb.com/api_config.php), fetched directly by the player's browser. No API key is needed.
 - **Rate limit:** OpenTDB allows one request per IP every 5 seconds. If it says "too many requests", the game waits 5 seconds and tries once more.
-- **Fallback:** if the API can't be reached, the game plays the 10 built-in questions (5 cartoon, 5 anime) in `src/data/questions.ts` (Arabic and English) and says so on screen.
+- **Three screens while loading questions:**
+  - **Loading:** a placeholder card with the same shape as the game, so nothing jumps.
+  - **Error:** a friendly message with **Try again** when the request fails (offline, server down, still rate-limited after the automatic retry).
+  - **Empty:** a clear message with **Try again** when OpenTDB answers but sends no questions.
+- **Offline questions:** the error and empty screens also offer the 10 built-in questions (5 cartoon, 5 anime) in `src/data/questions.ts`, in Arabic and English.
 - **Scores** only live in memory while you play. Refreshing the page starts a new game.
 - **No accounts and no shared leaderboard**: the only network request is fetching questions from OpenTDB.
 
