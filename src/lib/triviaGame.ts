@@ -9,8 +9,7 @@ export type GameState = {
 
 export type GameAction =
   | { type: "select"; answerIndex: number; correctIndex: number }
-  | { type: "next"; totalQuestions: number }
-  | { type: "restart" };
+  | { type: "next"; totalQuestions: number };
 
 export const INITIAL_GAME_STATE: GameState = {
   currentIndex: 0,
@@ -37,7 +36,5 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (isLastQuestion) return { ...state, isFinished: true };
       return { ...state, currentIndex: state.currentIndex + 1, selectedIndex: null };
     }
-    case "restart":
-      return INITIAL_GAME_STATE;
   }
 }

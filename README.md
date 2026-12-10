@@ -2,15 +2,18 @@
 
 A single-player trivia game for the web, in Arabic and English.
 
-Category: **Entertainment: Cartoon & Animations**.
+Category: **Entertainment: Japanese Anime & Manga**, with questions loaded live from [Open Trivia DB](https://opentdb.com).
 
 ## Features
 
-- Single player, 5 questions, 4 answers each
+- Single player, 15 easy questions per game, 4 answers each, in a random order
+- A fresh set of questions from Open Trivia DB on every game
 - Instant right/wrong feedback after every answer, with the correct answer shown
 - Score always visible, with a progress bar
 - Final score screen with a **Play again** button
-- Arabic (right-to-left, default) and English (left-to-right), switchable at any time
+- Arabic (right-to-left, default) and English (left-to-right) interface, switchable at any time
+
+> **Questions are in English in both modes.** Open Trivia DB has no Arabic questions; only the interface is translated.
 
 ## Tech stack
 
@@ -20,17 +23,21 @@ Category: **Entertainment: Cartoon & Animations**.
 
 ### No database
 
-This project does **not** use a database or a backend service.
+This project does **not** use a database or a backend of its own.
 
-- **Questions** are stored in the code in `src/data/questions.ts`, so adding or editing a question means a code change and a redeploy.
+- **Questions** come from the free [Open Trivia DB API](https://opentdb.com/api_config.php), fetched directly by the player's browser. No API key is needed.
+- **Rate limit:** OpenTDB allows one request per IP every 5 seconds. If it says "too many requests", the game waits 5 seconds and tries once more.
+- **Fallback:** if the API can't be reached, the game plays the 10 built-in questions (5 cartoon, 5 anime) in `src/data/questions.ts` (Arabic and English) and says so on screen.
 - **Scores** only live in memory while you play. Refreshing the page starts a new game.
-- **No accounts and no shared leaderboard**: nothing is sent to a server.
+- **No accounts and no shared leaderboard**: the only network request is fetching questions from OpenTDB.
 
 ## Project structure
 
 | Path | What it holds |
 | --- | --- |
-| `src/data/questions.ts` | The 5 questions, in Arabic and English |
+| `src/lib/opentdb.ts` | Fetches questions from OpenTDB and converts them to the game's format |
+| `src/hooks/useTriviaQuestions.ts` | Loading state, fallback, and a new set on Play again |
+| `src/data/questions.ts` | 10 built-in fallback questions (cartoon + anime), in Arabic and English |
 | `src/lib/triviaGame.ts` | Game rules as a pure reducer (no React) |
 | `src/lib/i18n.ts` | UI text in both languages |
 | `src/hooks/useTriviaGame.ts` | Connects the game rules to React |

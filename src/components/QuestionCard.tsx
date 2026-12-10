@@ -43,7 +43,7 @@ export function QuestionCard({
         <span aria-hidden="true" className="text-4xl">
           {question.emoji}
         </span>
-        <h2 className="text-2xl font-bold leading-relaxed text-ink">{question.prompt[locale]}</h2>
+        <h2 dir="auto" className="text-2xl font-bold leading-relaxed text-ink">{question.prompt[locale]}</h2>
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
