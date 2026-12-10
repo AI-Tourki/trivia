@@ -5,9 +5,11 @@ import { askOpenRouter } from "@/lib/openrouter";
 // Tried in order. Free models are often busy, and in testing they sometimes wrote broken JSON.
 // 1. Both free Gemmas with JSON mode, where the provider guarantees valid JSON.
 // 2. If they're busy or messy: NVIDIA, which has no JSON mode, so parseAiQuiz repairs its known mistakes.
+//    In testing about half its replies had fewer than 5 usable questions, so it gets a second try.
 // (meta/muse-ember-1.1:free has JSON mode too, but refuses to run with reasoning off, which fails the whole request.)
 const STRATEGIES = [
   { model: CHAT_MODEL, fallbackModels: ["google/gemma-4-26b-a4b-it:free"], json: true },
+  { model: "nvidia/nemotron-3.5-lightning:free", fallbackModels: [], json: false },
   { model: "nvidia/nemotron-3.5-lightning:free", fallbackModels: [], json: false },
 ];
 
