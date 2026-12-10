@@ -40,6 +40,16 @@ This project does **not** use a database or a backend of its own.
 - **Scores** only live in memory while you play. Refreshing the page starts a new game.
 - **No accounts and no shared leaderboard**: the only network request is fetching questions from OpenTDB.
 
+## AI quiz mode
+
+Next to the live questions, **AI mode ✨** lets the player type any topic and tap **Quiz me!** to get 5 questions about it.
+
+- **How it works:** the browser sends only the topic to `/api/quiz` (`src/app/api/quiz/route.ts`). The server adds hidden instructions (`buildQuizInstructions` in `src/lib/aiQuiz.ts`) and asks a free OpenRouter model for exactly 5 questions as JSON, in English and Arabic, in the shape the game already uses.
+- **Messy replies:** free models often send broken JSON. `parseAiQuiz` strips extra text, fixes known mistakes, rescues each question on its own, and returns an error instead of crashing.
+- **Busy models:** it tries both free Gemmas with JSON mode first, then a free NVIDIA model twice.
+- **Three screens:** loading ("Writing your questions…"), error (friendly message, Try again, and the status code in small text: 429 busy, 422 messy reply, 504 timeout, 502 other, 0 no connection), and the game.
+- **Accuracy:** AI questions can be wrong. In testing, one quiz called Cristiano Ronaldo Brazilian (he's Portuguese).
+
 ## AI chat
 
 A 💬 button opens a chat with an anime assistant (`google/gemma-4-31b-it:free` on [OpenRouter](https://openrouter.ai), with a free NVIDIA model as backup when Gemma is busy).
