@@ -1,15 +1,15 @@
 import { buildQuizInstructions, parseAiQuiz, parseTopic } from "@/lib/aiQuiz";
-import { CHAT_MODEL } from "@/lib/chat";
-import { askOpenRouter } from "@/lib/openrouter";
+import { CHAT_MODEL, FREE_ROUTER_MODEL } from "@/lib/chat";
+import { askOpenRouter, isFinalError } from "@/lib/openrouter";
 
 // Tried in order. Free models are often busy, and in testing they sometimes wrote broken JSON.
 // 1. Both free Gemmas with JSON mode, where the provider guarantees valid JSON.
-// 2. If they're busy or messy: NVIDIA, which has no JSON mode, so parseAiQuiz repairs its known mistakes.
-//    In testing about half its replies had fewer than 5 usable questions, so it gets a second try.
+// 2. If they're busy or messy: OpenRouter picks a random free model that supports JSON mode.
+// 3. Last: NVIDIA, which has no JSON mode, so parseAiQuiz repairs its known mistakes.
 // (meta/muse-ember-1.1:free has JSON mode too, but refuses to run with reasoning off, which fails the whole request.)
 const STRATEGIES = [
   { model: CHAT_MODEL, fallbackModels: ["google/gemma-4-26b-a4b-it:free"], json: true },
-  { model: "nvidia/nemotron-3.5-lightning:free", fallbackModels: [], json: false },
+  { model: FREE_ROUTER_MODEL, fallbackModels: [], json: true },
   { model: "nvidia/nemotron-3.5-lightning:free", fallbackModels: [], json: false },
 ];
 
@@ -30,9 +30,7 @@ export async function POST(request: Request) {
       { maxTokens: 3000, timeoutMs: 60_000, ...strategy },
     );
     if (!result.ok) {
-      // The daily limit is shared by every free model, so trying the backups would only fail again.
-      const final = result.status === 400 || result.status === 503 || result.error === "daily_limit";
-      if (final) return Response.json({ error: result.error }, { status: result.status });
+      if (isFinalError(result.error)) return Response.json({ error: result.error }, { status: result.status });
       failure = { status: result.status, error: result.error, reason: "" };
       continue; // busy, timeout or upstream: try the next model
     }

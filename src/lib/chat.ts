@@ -3,6 +3,9 @@
 export const CHAT_MODEL = "google/gemma-4-31b-it:free";
 // Free models are shared and often busy; OpenRouter tries these in order when the first one is.
 export const CHAT_FALLBACK_MODELS = ["nvidia/nemotron-3.5-lightning:free"];
+// OpenRouter's own router: picks a random free model that supports the request (e.g. JSON mode),
+// and only ever falls back to other free models. Its docs say to use it alone, not in a fallback list.
+export const FREE_ROUTER_MODEL = "openrouter/free";
 export const MAX_MESSAGE_CHARS = 500;
 export const MAX_HISTORY = 10;
 
