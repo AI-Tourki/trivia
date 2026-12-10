@@ -1,5 +1,6 @@
 import type { TriviaQuestion } from "@/data/questions";
 import arabicTranslations from "@/data/opentdb/anime-easy.ar.json";
+import { emojiForQuestion } from "@/data/opentdb/anime-emoji";
 
 const ARABIC_TRANSLATIONS: Record<string, string> = arabicTranslations;
 
@@ -67,10 +68,11 @@ export function toTriviaQuestions(data: OpenTdbResponse, random: () => number = 
       }
       previousSlot = correctIndex;
 
+      const prompt = bothLanguages(item.question);
       return {
         id: `opentdb-${index}`,
-        emoji: "🎌",
-        prompt: bothLanguages(item.question),
+        emoji: emojiForQuestion(prompt.en),
+        prompt,
         answers: answers as TriviaQuestion["answers"],
         correctIndex: correctIndex as TriviaQuestion["correctIndex"],
       };
