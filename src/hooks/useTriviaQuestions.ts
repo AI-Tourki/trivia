@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CARTOON_QUESTIONS, type TriviaQuestion } from "@/data/questions";
+import { FALLBACK_QUESTIONS, type TriviaQuestion } from "@/data/questions";
 import { fetchOpenTdbQuestions } from "@/lib/opentdb";
 
 type QuestionsState =
@@ -32,7 +32,7 @@ export function useTriviaQuestions() {
       })
       .catch((error: unknown) => {
         console.error("Falling back to built-in questions:", error);
-        if (isCurrent) setState({ status: "ready", questions: CARTOON_QUESTIONS, source: "fallback" });
+        if (isCurrent) setState({ status: "ready", questions: FALLBACK_QUESTIONS, source: "fallback" });
       });
     return () => {
       isCurrent = false;

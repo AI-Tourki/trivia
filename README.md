@@ -27,7 +27,7 @@ This project does **not** use a database or a backend of its own.
 
 - **Questions** come from the free [Open Trivia DB API](https://opentdb.com/api_config.php), fetched directly by the player's browser. No API key is needed.
 - **Rate limit:** OpenTDB allows one request per IP every 5 seconds. If it says "too many requests", the game waits 5 seconds and tries once more.
-- **Fallback:** if the API can't be reached, the game plays the 5 built-in cartoon questions in `src/data/questions.ts` (Arabic and English) and says so on screen.
+- **Fallback:** if the API can't be reached, the game plays the 10 built-in questions (5 cartoon, 5 anime) in `src/data/questions.ts` (Arabic and English) and says so on screen.
 - **Scores** only live in memory while you play. Refreshing the page starts a new game.
 - **No accounts and no shared leaderboard**: the only network request is fetching questions from OpenTDB.
 
@@ -37,7 +37,7 @@ This project does **not** use a database or a backend of its own.
 | --- | --- |
 | `src/lib/opentdb.ts` | Fetches questions from OpenTDB and converts them to the game's format |
 | `src/hooks/useTriviaQuestions.ts` | Loading state, fallback, and a new set on Play again |
-| `src/data/questions.ts` | 5 built-in fallback questions, in Arabic and English |
+| `src/data/questions.ts` | 10 built-in fallback questions (cartoon + anime), in Arabic and English |
 | `src/lib/triviaGame.ts` | Game rules as a pure reducer (no React) |
 | `src/lib/i18n.ts` | UI text in both languages |
 | `src/hooks/useTriviaGame.ts` | Connects the game rules to React |

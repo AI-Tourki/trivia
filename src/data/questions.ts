@@ -8,10 +8,10 @@ export type TriviaQuestion = {
   correctIndex: 0 | 1 | 2 | 3;
 };
 
-// Category: Entertainment: Cartoon & Animations.
+// Built-in fallback set, used when OpenTDB can't be reached: 5 cartoon + 5 anime.
 // Answer order is fixed (not shuffled at runtime) so server and browser render
 // the same HTML. The correct answer is placed in a different slot each time.
-export const CARTOON_QUESTIONS: TriviaQuestion[] = [
+export const FALLBACK_QUESTIONS: TriviaQuestion[] = [
   {
     id: "simpsons-town",
     emoji: "🍩",
@@ -84,6 +84,81 @@ export const CARTOON_QUESTIONS: TriviaQuestion[] = [
       { ar: "كراستي كراب", en: "The Krusty Krab" },
       { ar: "غو لاغون", en: "Goo Lagoon" },
       { ar: "حقول قناديل البحر", en: "Jellyfish Fields" },
+    ],
+    correctIndex: 1,
+  },
+  {
+    id: "naruto-nine-tails",
+    emoji: "🦊",
+    prompt: {
+      ar: "في أنمي «ناروتو»، ما اسم الثعلب ذي الذيول التسعة؟",
+      en: "In “Naruto”, what is the name of the Nine-Tailed Fox?",
+    },
+    answers: [
+      { ar: "كوراما", en: "Kurama" },
+      { ar: "شوكاكو", en: "Shukaku" },
+      { ar: "غيوكي", en: "Gyuki" },
+      { ar: "ماتاتابي", en: "Matatabi" },
+    ],
+    correctIndex: 0,
+  },
+  {
+    id: "one-piece-captain",
+    emoji: "🏴‍☠️",
+    prompt: {
+      ar: "من هو قائد طاقم قبعة القش في أنمي «ون بيس»؟",
+      en: "Who is the captain of the Straw Hat Pirates in “One Piece”?",
+    },
+    answers: [
+      { ar: "رورونوا زورو", en: "Roronoa Zoro" },
+      { ar: "مونكي دي لوفي", en: "Monkey D. Luffy" },
+      { ar: "سانجي", en: "Sanji" },
+      { ar: "نامي", en: "Nami" },
+    ],
+    correctIndex: 1,
+  },
+  {
+    id: "ash-first-pokemon",
+    emoji: "⚡",
+    prompt: {
+      ar: "ما أول بوكيمون يحصل عليه آش كيتشم في أنمي «بوكيمون»؟",
+      en: "What is Ash Ketchum's first Pokémon in the “Pokémon” anime?",
+    },
+    answers: [
+      { ar: "بلباسور", en: "Bulbasaur" },
+      { ar: "تشارماندر", en: "Charmander" },
+      { ar: "سكويرتل", en: "Squirtle" },
+      { ar: "بيكاتشو", en: "Pikachu" },
+    ],
+    correctIndex: 3,
+  },
+  {
+    id: "goku-saiyan-name",
+    emoji: "🐉",
+    prompt: {
+      ar: "ما اسم غوكو الحقيقي كأحد السايان في أنمي «دراغون بول»؟",
+      en: "What is Goku's Saiyan birth name in “Dragon Ball”?",
+    },
+    answers: [
+      { ar: "فيجيتا", en: "Vegeta" },
+      { ar: "راديتز", en: "Raditz" },
+      { ar: "كاكاروت", en: "Kakarot" },
+      { ar: "باردوك", en: "Bardock" },
+    ],
+    correctIndex: 2,
+  },
+  {
+    id: "death-note-shinigami",
+    emoji: "📓",
+    prompt: {
+      ar: "ما اسم إله الموت (الشينيغامي) الذي يُسقط الدفتر في أنمي «ديث نوت»؟",
+      en: "In “Death Note”, which Shinigami drops the notebook into the human world?",
+    },
+    answers: [
+      { ar: "ريم", en: "Rem" },
+      { ar: "ريوك", en: "Ryuk" },
+      { ar: "شيدو", en: "Sidoh" },
+      { ar: "جيلس", en: "Gelus" },
     ],
     correctIndex: 1,
   },

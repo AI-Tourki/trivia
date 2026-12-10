@@ -12,8 +12,8 @@ export const UI_TEXT = {
   category: { ar: "ترفيه: أنمي ومانغا يابانية", en: "Entertainment: Japanese Anime & Manga" },
   loading: { ar: "جارٍ تحميل أسئلة جديدة…", en: "Loading new questions…" },
   fallbackNotice: {
-    ar: "تعذّر تحميل أسئلة جديدة، نلعب بالأسئلة المحفوظة (كرتون) بدلًا منها.",
-    en: "Couldn't load new questions, so you're playing the built-in cartoon set instead.",
+    ar: "تعذّر تحميل أسئلة جديدة، نلعب بالأسئلة المحفوظة بدلًا منها.",
+    en: "Couldn't load new questions, so you're playing the built-in questions instead.",
   },
   score: { ar: "النقاط", en: "Score" },
   question: { ar: "السؤال", en: "Question" },
