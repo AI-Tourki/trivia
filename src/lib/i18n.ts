@@ -10,6 +10,19 @@ export const LOCALE_DIRECTION: Record<Locale, "rtl" | "ltr"> = {
 export const UI_TEXT = {
   title: { ar: "تحدي الأنمي", en: "Anime Challenge" },
   category: { ar: "ترفيه: أنمي ومانغا يابانية", en: "Entertainment: Japanese Anime & Manga" },
+  chatOpen: { ar: "افتح المحادثة مع مساعد الأنمي", en: "Open chat with the anime assistant" },
+  chatClose: { ar: "أغلق المحادثة", en: "Close chat" },
+  chatTitle: { ar: "مساعد الأنمي", en: "Anime assistant" },
+  chatGreeting: {
+    ar: "أهلًا! اسألني عن أي أنمي، أو اطلب تلميحًا للسؤال الحالي. لن أكشف الإجابة 😉",
+    en: "Hi! Ask me about any anime, or ask for a hint on this question. I won't give away the answer 😉",
+  },
+  chatPlaceholder: { ar: "اكتب سؤالك…", en: "Type your question…" },
+  chatSend: { ar: "إرسال", en: "Send" },
+  chatThinking: { ar: "يكتب…", en: "Typing…" },
+  chatBusy: { ar: "المساعد مشغول الآن، حاول بعد لحظات.", en: "The assistant is busy right now. Try again in a moment." },
+  chatError: { ar: "تعذّر الوصول إلى المساعد. حاول مرة أخرى.", en: "Couldn't reach the assistant. Please try again." },
+  chatDisclaimer: { ar: "ذكاء اصطناعي مجاني وقد يخطئ.", en: "Free AI, it can make mistakes." },
   loading: { ar: "جارٍ تحميل أسئلة جديدة…", en: "Loading new questions…" },
   offlineNotice: {
     ar: "تلعب الآن بالأسئلة المحفوظة في اللعبة. اضغط «العب مرة أخرى» في النهاية لتجربة أسئلة جديدة.",

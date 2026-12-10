@@ -40,6 +40,15 @@ This project does **not** use a database or a backend of its own.
 - **Scores** only live in memory while you play. Refreshing the page starts a new game.
 - **No accounts and no shared leaderboard**: the only network request is fetching questions from OpenTDB.
 
+## AI chat
+
+A 💬 button opens a chat with an anime assistant (`google/gemma-4-31b-it:free` on [OpenRouter](https://openrouter.ai), with a free NVIDIA model as backup when Gemma is busy).
+
+- **Fair play:** it knows the question on screen and gives hints, but won't reveal the answer until you've answered.
+- **The key stays on the server:** the browser calls `/api/chat` (`src/app/api/chat/route.ts`), and only that route uses `OPENROUTER_API_KEY`. The models are fixed on the server, so nobody can switch to a paid one.
+- **Setup:** put `OPENROUTER_API_KEY=...` in `.env.local` (git-ignored) and check it with `npm run check:openrouter`. For the live site, add the same variable in Vercel → Project → Settings → Environment Variables.
+- **Limits:** free models allow about 50 requests a day per account, and they're often busy. They can also get facts wrong.
+
 ## Project structure
 
 | Path | What it holds |
