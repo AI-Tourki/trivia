@@ -6,7 +6,7 @@ Category: **Entertainment: Japanese Anime & Manga**, with questions loaded live 
 
 ## Features
 
-- Single player, 15 easy questions per game, 4 answers each, in a random order
+- Single player, 5 new easy questions per game, 4 answers each
 - A fresh set of questions from Open Trivia DB on every game
 - Instant right/wrong feedback after every answer, with the correct answer shown
 - Score always visible, with a progress bar
@@ -26,8 +26,13 @@ Category: **Entertainment: Japanese Anime & Manga**, with questions loaded live 
 This project does **not** use a database or a backend of its own.
 
 - **Questions** come from the free [Open Trivia DB API](https://opentdb.com/api_config.php), fetched directly by the player's browser. No API key is needed.
-- **Rate limit:** OpenTDB allows one request per IP every 5 seconds. If it says "too many requests", the game waits 5 seconds and tries once more.
-- **Fallback:** if the API can't be reached, the game plays the 10 built-in questions (5 cartoon, 5 anime) in `src/data/questions.ts` (Arabic and English) and says so on screen.
+- **Rate limit:** OpenTDB allows about one request per IP every 5 seconds. If it says "too many requests", the game waits 5 seconds and tries again, up to twice.
+- **No repeats:** on the first visit the game asks OpenTDB for a session token and saves it in `localStorage`. With it, OpenTDB never sends a question this browser has already seen, until all 51 are used up. Then the game gets a new token and the pool starts over. If the token request fails, the game still plays without one. A token expires after 6 hours unused.
+- **Three screens while loading questions:**
+  - **Loading:** a placeholder card with the same shape as the game, so nothing jumps.
+  - **Error:** a friendly message with **Try again** when the request fails (offline, server down, still rate-limited after the automatic retry).
+  - **Empty:** a clear message with **Try again** when OpenTDB answers but sends no questions.
+- **Offline questions:** the error and empty screens also offer the 10 built-in questions (5 cartoon, 5 anime) in `src/data/questions.ts`, in Arabic and English.
 - **Scores** only live in memory while you play. Refreshing the page starts a new game.
 - **No accounts and no shared leaderboard**: the only network request is fetching questions from OpenTDB.
 

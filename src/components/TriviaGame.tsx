@@ -5,6 +5,7 @@ import { LOCALE_DIRECTION, UI_TEXT, type Locale } from "@/lib/i18n";
 import { useTriviaQuestions } from "@/hooks/useTriviaQuestions";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { QuestionsLoading } from "@/components/QuestionsLoading";
+import { QuestionsProblem } from "@/components/QuestionsProblem";
 import { TriviaRound } from "@/components/TriviaRound";
 
 export function TriviaGame() {
@@ -21,13 +22,22 @@ export function TriviaGame() {
         <LanguageToggle locale={locale} onToggle={() => setLocale(locale === "ar" ? "en" : "ar")} />
       </header>
 
-      {questions.status === "loading" ? (
-        <QuestionsLoading locale={locale} />
-      ) : (
+      {questions.status === "loading" && <QuestionsLoading locale={locale} />}
+
+      {(questions.status === "error" || questions.status === "empty") && (
+        <QuestionsProblem
+          kind={questions.status}
+          locale={locale}
+          onTryAgain={questions.reload}
+          onPlayOffline={questions.playOffline}
+        />
+      )}
+
+      {questions.status === "ready" && (
         <>
-          {questions.source === "fallback" && (
+          {questions.source === "offline" && (
             <p role="status" className="rounded-2xl border-[3px] border-ink bg-sun px-4 py-3 font-semibold text-ink">
-              {UI_TEXT.fallbackNotice[locale]}
+              {UI_TEXT.offlineNotice[locale]}
             </p>
           )}
           <TriviaRound questions={questions.questions} locale={locale} onPlayAgain={questions.reload} />

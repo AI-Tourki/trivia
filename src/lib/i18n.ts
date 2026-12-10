@@ -11,10 +11,22 @@ export const UI_TEXT = {
   title: { ar: "تحدي الأنمي", en: "Anime Challenge" },
   category: { ar: "ترفيه: أنمي ومانغا يابانية", en: "Entertainment: Japanese Anime & Manga" },
   loading: { ar: "جارٍ تحميل أسئلة جديدة…", en: "Loading new questions…" },
-  fallbackNotice: {
-    ar: "تعذّر تحميل أسئلة جديدة، نلعب بالأسئلة المحفوظة بدلًا منها.",
-    en: "Couldn't load new questions, so you're playing the built-in questions instead.",
+  offlineNotice: {
+    ar: "تلعب الآن بالأسئلة المحفوظة في اللعبة. اضغط «العب مرة أخرى» في النهاية لتجربة أسئلة جديدة.",
+    en: "You're playing the built-in questions. Press Play again at the end to try for new ones.",
   },
+  errorTitle: { ar: "أوه! لم نتمكن من جلب الأسئلة", en: "Oops! We couldn't get the questions" },
+  errorMessage: {
+    ar: "يبدو أن هناك مشكلة في الاتصال أو في خادم الأسئلة. حاول مرة أخرى بعد لحظات.",
+    en: "There seems to be a problem with the connection or the question server. Try again in a moment.",
+  },
+  emptyTitle: { ar: "لا توجد أسئلة الآن", en: "No questions right now" },
+  emptyMessage: {
+    ar: "وصل الرد لكن بدون أي سؤال. حاول مرة أخرى، أو العب بالأسئلة المحفوظة.",
+    en: "The server answered, but with no questions. Try again, or play the built-in ones.",
+  },
+  tryAgainButton: { ar: "حاول مرة أخرى", en: "Try again" },
+  playOffline: { ar: "أو العب بالأسئلة المحفوظة", en: "Or play the built-in questions" },
   score: { ar: "النقاط", en: "Score" },
   question: { ar: "السؤال", en: "Question" },
   of: { ar: "من", en: "of" },

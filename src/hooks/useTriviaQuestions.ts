@@ -6,7 +6,9 @@ import { fetchOpenTdbQuestions } from "@/lib/opentdb";
 
 type QuestionsState =
   | { status: "loading" }
-  | { status: "ready"; questions: TriviaQuestion[]; source: "api" | "fallback" };
+  | { status: "error" }
+  | { status: "empty" }
+  | { status: "ready"; questions: TriviaQuestion[]; source: "api" | "offline" };
 
 // React dev mode runs effects twice; sharing the pending request stops the
 // second run from tripping OpenTDB's 5-second rate limit.
@@ -27,12 +29,12 @@ export function useTriviaQuestions() {
     let isCurrent = true;
     loadQuestionsOnce()
       .then((questions) => {
-        if (questions.length === 0) throw new Error("OpenTDB returned no usable questions");
-        if (isCurrent) setState({ status: "ready", questions, source: "api" });
+        if (!isCurrent) return;
+        setState(questions.length === 0 ? { status: "empty" } : { status: "ready", questions, source: "api" });
       })
       .catch((error: unknown) => {
-        console.error("Falling back to built-in questions:", error);
-        if (isCurrent) setState({ status: "ready", questions: FALLBACK_QUESTIONS, source: "fallback" });
+        console.error("Could not load questions from OpenTDB:", error);
+        if (isCurrent) setState({ status: "error" });
       });
     return () => {
       isCurrent = false;
@@ -44,5 +46,7 @@ export function useTriviaQuestions() {
     setRequestId((id) => id + 1);
   };
 
-  return { ...state, reload };
+  const playOffline = () => setState({ status: "ready", questions: FALLBACK_QUESTIONS, source: "offline" });
+
+  return { ...state, reload, playOffline };
 }
