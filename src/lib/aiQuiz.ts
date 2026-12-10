@@ -25,17 +25,51 @@ export function parseTopic(body: unknown): string | null {
   return trimmed.length > 0 && trimmed.length <= MAX_TOPIC_CHARS ? trimmed : null;
 }
 
+function tryParse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+// Finds every {"question": ...} object by matching braces (ignoring braces inside strings) and parses each one.
+// Rescues replies whose overall structure is broken, e.g. stray ]} between questions, as long as each question is whole.
+function rescueQuestionObjects(text: string): unknown[] {
+  const found: unknown[] = [];
+  for (const match of text.matchAll(/\{\s*"question"\s*:/g)) {
+    let depth = 0;
+    let inString = false;
+    for (let i = match.index; i < text.length; i++) {
+      const char = text[i];
+      if (inString) {
+        if (char === "\\") i++;
+        else if (char === '"') inString = false;
+      } else if (char === '"') inString = true;
+      else if (char === "{") depth++;
+      else if (char === "}" && --depth === 0) {
+        const data = tryParse(text.slice(match.index, i + 1));
+        if (data !== undefined) found.push(data);
+        break;
+      }
+    }
+  }
+  return found;
+}
+
 // Models often wrap JSON in ```json fences or add a sentence around it: keep only the outermost {...} or [...].
+// If that still isn't valid JSON, rescue the questions one by one. Returns null when nothing is readable.
 function readJson(reply: string): unknown {
   const starts = [reply.indexOf("{"), reply.indexOf("[")].filter((i) => i !== -1);
   if (starts.length === 0) return null;
   const start = Math.min(...starts);
   const end = reply.lastIndexOf(reply[start] === "{" ? "}" : "]");
-  try {
-    return JSON.parse(reply.slice(start, end + 1));
-  } catch {
-    return null;
-  }
+  // A mistake seen in testing: a missing label, {"en":"Salem","سالم"} → {"en":"Salem","ar":"سالم"}
+  const text = reply.slice(start, end + 1).replace(/("en"\s*:\s*"[^"]*")\s*,\s*("[^"]*"\s*})/g, '$1,"ar":$2');
+  const data = tryParse(text);
+  if (data !== undefined) return data;
+  const rescued = rescueQuestionObjects(text);
+  return rescued.length > 0 ? rescued : null;
 }
 
 // Accepts {"en","ar"} or a plain string (then the same text is used for both languages).

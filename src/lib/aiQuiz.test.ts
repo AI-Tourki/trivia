@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildQuizInstructions, parseAiQuiz, parseTopic, QUIZ_LENGTH } from "@/lib/aiQuiz";
 
@@ -30,6 +31,13 @@ describe("parseAiQuiz", () => {
     ["wrapped in a ```json code fence", "```json\n" + CLEAN + "\n```"],
     ["with chatty text around it", "Sure! Here is your quiz:\n" + CLEAN + "\nHave fun!"],
     ["as a bare list instead of an object", JSON.stringify([1, 2, 3, 4, 5].map(item))],
+    // Both mistakes below are copied from real free-model replies.
+    ["with extra closing brackets at the end", CLEAN + "]}"],
+    [
+      "that closes the list after the first question and carries on",
+      `{"questions":[${JSON.stringify(item(1))}]},` + [2, 3, 4, 5].map((i) => JSON.stringify(item(i))).join(",") + "]}",
+    ],
+    ["with a missing \"ar\": label", CLEAN.replace('"correct":{"en":"Right 1","ar":"صح 1"}', '"correct":{"en":"Right 1","صح 1"}')],
   ])("should still read a reply %s", (_name, reply) => {
     expect(parseAiQuiz(reply).ok).toBe(true);
   });
@@ -82,5 +90,14 @@ describe("buildQuizInstructions", () => {
     expect(text).toMatch(/exactly 5/i);
     expect(text).toMatch(/JSON only/i);
     expect(text).toContain('"ar"');
+  });
+});
+
+describe("parseAiQuiz on a real broken reply", () => {
+  it("should rescue all 5 questions from a real free-model reply with stray brackets between questions", () => {
+    // Saved from nvidia/nemotron-3.5-lightning:free: it closed the list after question 1, then kept going.
+    const reply = readFileSync(new URL("./fixtures/broken-quiz-reply.txt", import.meta.url), "utf8");
+    const result = parseAiQuiz(reply);
+    expect(result.ok && result.questions).toHaveLength(QUIZ_LENGTH);
   });
 });

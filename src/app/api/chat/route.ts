@@ -16,8 +16,7 @@ export async function POST(request: Request) {
 
   const result = await askOpenRouter(
     [{ role: "system", content: buildSystemPrompt(parsed.question) }, ...parsed.messages],
-    400,
-    30_000,
+    { maxTokens: 400, timeoutMs: 30_000 },
   );
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
   return Response.json({ reply: result.text });

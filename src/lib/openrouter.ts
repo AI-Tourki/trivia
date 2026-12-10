@@ -6,7 +6,21 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 type Message = { role: "system" | "user" | "assistant"; content: string };
 export type OpenRouterResult = { ok: true; text: string; model: string } | { ok: false; status: number; error: string };
 
-export async function askOpenRouter(messages: Message[], maxTokens: number, timeoutMs: number): Promise<OpenRouterResult> {
+type Options = {
+  maxTokens: number;
+  // The main model; defaults to the chat model. Must be free: the browser never chooses it.
+  model?: string;
+  timeoutMs: number;
+  // Free backups tried in order when the main model is busy. Must be free: the browser never chooses these.
+  fallbackModels?: string[];
+  // JSON mode: the provider guarantees valid JSON. Only some models support it, so pass matching fallbacks.
+  json?: boolean;
+};
+
+export async function askOpenRouter(
+  messages: Message[],
+  { maxTokens, timeoutMs, model = CHAT_MODEL, fallbackModels = CHAT_FALLBACK_MODELS, json = false }: Options,
+): Promise<OpenRouterResult> {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) return { ok: false, status: 503, error: "not_configured" };
 
@@ -16,8 +30,9 @@ export async function askOpenRouter(messages: Message[], maxTokens: number, time
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         // Models are fixed here, never taken from the browser, so nobody can switch to a paid one.
-        model: CHAT_MODEL,
-        models: CHAT_FALLBACK_MODELS,
+        model,
+        models: fallbackModels,
+        ...(json && { response_format: { type: "json_object" } }),
         messages,
         // Every free model "thinks" before replying, and that thinking used up the whole token cap,
         // leaving an empty reply. Short trivia tasks don't need it, so it's turned off.
