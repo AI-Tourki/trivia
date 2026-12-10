@@ -73,3 +73,4 @@ Then open http://localhost:3000.
 | `npm run lint` | Checks the code with ESLint |
 | `npm test` | Runs the unit tests once (Vitest) |
 | `npm run test:watch` | Re-runs tests on every save |
+| `npm run check:openrouter` | Check that the OpenRouter key in `.env.local` works (free, never prints the key) |
