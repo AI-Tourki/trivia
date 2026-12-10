@@ -6,7 +6,7 @@ const ARABIC_TRANSLATIONS: Record<string, string> = arabicTranslations;
 // Category 31 = Entertainment: Japanese Anime & Manga.
 // encode=url3986 lets us decode with decodeURIComponent instead of parsing HTML entities.
 export const OPENTDB_URL =
-  "https://opentdb.com/api.php?amount=15&category=31&difficulty=easy&type=multiple&encode=url3986";
+  "https://opentdb.com/api.php?amount=5&category=31&difficulty=easy&type=multiple&encode=url3986";
 
 // OpenTDB allows one request per IP every 5 seconds.
 export const RATE_LIMIT_WAIT_MS = 5000;

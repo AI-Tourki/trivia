@@ -6,7 +6,7 @@ Category: **Entertainment: Japanese Anime & Manga**, with questions loaded live 
 
 ## Features
 
-- Single player, 15 easy questions per game, 4 answers each, in a random order
+- Single player, 5 new easy questions per game, 4 answers each
 - A fresh set of questions from Open Trivia DB on every game
 - Instant right/wrong feedback after every answer, with the correct answer shown
 - Score always visible, with a progress bar
