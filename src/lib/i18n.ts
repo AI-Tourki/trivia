@@ -8,8 +8,13 @@ export const LOCALE_DIRECTION: Record<Locale, "rtl" | "ltr"> = {
 };
 
 export const UI_TEXT = {
-  title: { ar: "تحدي الكرتون", en: "Cartoon Challenge" },
-  category: { ar: "ترفيه: كرتون ورسوم متحركة", en: "Entertainment: Cartoon & Animations" },
+  title: { ar: "تحدي الأنمي", en: "Anime Challenge" },
+  category: { ar: "ترفيه: أنمي ومانغا يابانية", en: "Entertainment: Japanese Anime & Manga" },
+  loading: { ar: "جارٍ تحميل أسئلة جديدة…", en: "Loading new questions…" },
+  fallbackNotice: {
+    ar: "تعذّر تحميل أسئلة جديدة، نلعب بالأسئلة المحفوظة (كرتون) بدلًا منها.",
+    en: "Couldn't load new questions, so you're playing the built-in cartoon set instead.",
+  },
   score: { ar: "النقاط", en: "Score" },
   question: { ar: "السؤال", en: "Question" },
   of: { ar: "من", en: "of" },
@@ -20,7 +25,7 @@ export const UI_TEXT = {
   finalScore: { ar: "نتيجتك النهائية", en: "Your final score" },
   playAgain: { ar: "العب مرة أخرى", en: "Play again" },
   switchLanguage: { ar: "English", en: "العربية" },
-  perfect: { ar: "علامة كاملة! أنت خبير كرتون 🏆", en: "Perfect score! You're a cartoon expert 🏆" },
-  good: { ar: "رائع! تعرف الكثير عن الكرتون ⭐", en: "Great job! You know your cartoons ⭐" },
+  perfect: { ar: "علامة كاملة! أنت خبير حقيقي 🏆", en: "Perfect score! You're a true expert 🏆" },
+  good: { ar: "رائع! معلوماتك ممتازة ⭐", en: "Great job! You really know your stuff ⭐" },
   tryAgain: { ar: "لا بأس، جرّب مرة أخرى 💪", en: "Not bad, give it another go 💪" },
 } satisfies Record<string, LocalizedText>;

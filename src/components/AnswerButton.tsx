@@ -37,7 +37,7 @@ export function AnswerButton({ label, badge, status, disabled, onSelect }: Answe
       >
         {badge}
       </span>
-      <span className="flex-1">{label}</span>
+      <span dir="auto" className="flex-1 text-start">{label}</span>
       {STATUS_ICON[status] && (
         <span aria-hidden="true" className="text-2xl font-bold">
           {STATUS_ICON[status]}

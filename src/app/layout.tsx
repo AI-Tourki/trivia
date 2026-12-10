@@ -10,8 +10,8 @@ const baloo = Baloo_Bhaijaan_2({
 });
 
 export const metadata: Metadata = {
-  title: "تحدي الكرتون | Cartoon Challenge",
-  description: "A 5-question cartoon and animation trivia game in Arabic and English.",
+  title: "تحدي الأنمي | Anime Challenge",
+  description: "An anime and manga trivia game with questions from Open Trivia DB, in Arabic and English.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

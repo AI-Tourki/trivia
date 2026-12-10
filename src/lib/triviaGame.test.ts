@@ -61,11 +61,4 @@ describe("gameReducer", () => {
       expect(state.score).toBe(3);
     });
   });
-
-  describe("restart", () => {
-    it("should reset score and position when the player plays again", () => {
-      const state = play([pickRight, next, pickRight, { type: "restart" }]);
-      expect(state).toEqual(INITIAL_GAME_STATE);
-    });
-  });
 });

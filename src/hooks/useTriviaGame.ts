@@ -17,6 +17,5 @@ export function useTriviaGame(questions: TriviaQuestion[]) {
     selectAnswer: (answerIndex: number) =>
       dispatch({ type: "select", answerIndex, correctIndex: currentQuestion.correctIndex }),
     goToNext: () => dispatch({ type: "next", totalQuestions: questions.length }),
-    restart: () => dispatch({ type: "restart" }),
   };
 }
