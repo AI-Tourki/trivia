@@ -26,7 +26,8 @@ Category: **Entertainment: Japanese Anime & Manga**, with questions loaded live 
 This project does **not** use a database or a backend of its own.
 
 - **Questions** come from the free [Open Trivia DB API](https://opentdb.com/api_config.php), fetched directly by the player's browser. No API key is needed.
-- **Rate limit:** OpenTDB allows one request per IP every 5 seconds. If it says "too many requests", the game waits 5 seconds and tries once more.
+- **Rate limit:** OpenTDB allows about one request per IP every 5 seconds. If it says "too many requests", the game waits 5 seconds and tries again, up to twice.
+- **No repeats:** on the first visit the game asks OpenTDB for a session token and saves it in `localStorage`. With it, OpenTDB never sends a question this browser has already seen, until all 51 are used up. Then the game gets a new token and the pool starts over. If the token request fails, the game still plays without one. A token expires after 6 hours unused.
 - **Three screens while loading questions:**
   - **Loading:** a placeholder card with the same shape as the game, so nothing jumps.
   - **Error:** a friendly message with **Try again** when the request fails (offline, server down, still rate-limited after the automatic retry).

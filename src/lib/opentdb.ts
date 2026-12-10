@@ -79,17 +79,78 @@ export function toTriviaQuestions(data: OpenTdbResponse, random: () => number = 
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// A session token makes OpenTDB skip questions this browser has already seen.
+// It is saved so refreshes and new games reuse it; OpenTDB expires it after 6 hours unused.
+const TOKEN_URL = "https://opentdb.com/api_token.php?command=request";
+const TOKEN_STORAGE_KEY = "opentdb-session-token";
+const TOKEN_NOT_FOUND = 3;
+const TOKEN_EMPTY = 4;
+
+function readSavedToken(): string | null {
+  try {
+    return globalThis.localStorage?.getItem(TOKEN_STORAGE_KEY) ?? null;
+  } catch {
+    return null; // storage blocked (e.g. private mode): play without a token
+  }
+}
+
+function saveToken(token: string | null) {
+  try {
+    if (token) globalThis.localStorage?.setItem(TOKEN_STORAGE_KEY, token);
+    else globalThis.localStorage?.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // storage blocked: the token just won't survive a refresh
+  }
+}
+
+// Returns null instead of throwing: a missing token only means repeats are possible, not that the game fails.
+async function requestNewToken(): Promise<string | null> {
+  try {
+    const response = await fetch(TOKEN_URL, { cache: "no-store" });
+    const data: { response_code: number; token?: string } | null = response.ok ? await response.json() : null;
+    const token = data?.response_code === 0 && data.token ? data.token : null;
+    saveToken(token);
+    return token;
+  } catch (error) {
+    console.warn("Could not get an OpenTDB session token; questions may repeat.", error);
+    saveToken(null);
+    return null;
+  }
+}
+
 export async function fetchOpenTdbQuestions(): Promise<TriviaQuestion[]> {
-  for (let attempt = 1; ; attempt++) {
-    const response = await fetch(OPENTDB_URL, { cache: "no-store" });
+  let token = readSavedToken();
+  if (!token) {
+    token = await requestNewToken();
+    // The token request counts toward the 1-request-per-5-seconds limit.
+    if (token) await wait(RATE_LIMIT_WAIT_MS);
+  }
+
+  let rateLimitRetries = 0;
+  let refreshedToken = false;
+  for (;;) {
+    const url = token ? `${OPENTDB_URL}&token=${token}` : OPENTDB_URL;
+    const response = await fetch(url, { cache: "no-store" });
     // The rate limit arrives either as HTTP 429 or as response_code 5 in a 200 response.
     const data: OpenTdbResponse | null = response.ok ? await response.json() : null;
-    const isRateLimited = response.status === 429 || data?.response_code === RATE_LIMITED;
+    const code = data?.response_code;
 
-    if (isRateLimited && attempt === 1) {
+    // OpenTDB's 5-second window isn't exact (measured: a 5.5 s gap was still blocked once), so retry twice.
+    if ((response.status === 429 || code === RATE_LIMITED) && rateLimitRetries < 2) {
+      rateLimitRetries++;
       await wait(RATE_LIMIT_WAIT_MS);
       continue;
     }
+
+    // Expired token, or this token has seen (almost) every question: a new token starts the pool over.
+    const tokenUsedUp = code === TOKEN_NOT_FOUND || code === TOKEN_EMPTY || code === NO_RESULTS;
+    if (token && tokenUsedUp && !refreshedToken) {
+      refreshedToken = true;
+      token = await requestNewToken();
+      await wait(RATE_LIMIT_WAIT_MS);
+      continue;
+    }
+
     if (!data) throw new Error(`OpenTDB request failed with HTTP ${response.status}`);
     return toTriviaQuestions(data);
   }
