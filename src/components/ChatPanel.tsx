@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { UI_TEXT, type Locale } from "@/lib/i18n";
+import type { ChatError } from "@/hooks/useChat";
+import { UI_TEXT, type Locale, type LocalizedText } from "@/lib/i18n";
 import { MAX_MESSAGE_CHARS, type ChatMessage } from "@/lib/chat";
 
 type ChatPanelProps = {
   locale: Locale;
   messages: ChatMessage[];
   isSending: boolean;
-  error: "busy" | "failed" | null;
+  error: ChatError;
   onSend: (text: string) => void;
   onClose: () => void;
 };
@@ -16,6 +17,12 @@ type ChatPanelProps = {
 const BUBBLE = {
   user: "self-end bg-sun",
   assistant: "self-start bg-sky-100",
+};
+
+const CHAT_ERROR_TEXT: Record<NonNullable<ChatError>, LocalizedText> = {
+  busy: UI_TEXT.chatBusy,
+  daily_limit: UI_TEXT.chatDailyLimit,
+  failed: UI_TEXT.chatError,
 };
 
 export function ChatPanel({ locale, messages, isSending, error, onSend, onClose }: ChatPanelProps) {
@@ -71,7 +78,7 @@ export function ChatPanel({ locale, messages, isSending, error, onSend, onClose 
         {isSending && <p className="self-start text-sm font-semibold text-ink/60">{UI_TEXT.chatThinking[locale]}</p>}
         {error && (
           <p role="alert" className="rounded-2xl bg-red-100 px-3 py-2 text-sm font-semibold text-red-800">
-            {error === "busy" ? UI_TEXT.chatBusy[locale] : UI_TEXT.chatError[locale]}
+            {CHAT_ERROR_TEXT[error][locale]}
           </p>
         )}
         <div ref={listEnd} />

@@ -38,7 +38,7 @@ export function TriviaGame() {
         ))}
       </div>
 
-      {mode === "ai" && <AiQuizMode locale={locale} />}
+      {mode === "ai" && <AiQuizMode locale={locale} onPlayLive={() => setMode("live")} />}
 
       {mode === "live" && questions.status === "loading" && <QuestionsLoading locale={locale} />}
 

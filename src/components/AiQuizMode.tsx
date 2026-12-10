@@ -9,7 +9,7 @@ import { QuestionsLoading } from "@/components/QuestionsLoading";
 import { TriviaRound } from "@/components/TriviaRound";
 
 // The whole AI flow: pick a topic → wait → play 5 AI questions (or see what went wrong).
-export function AiQuizMode({ locale }: { locale: Locale }) {
+export function AiQuizMode({ locale, onPlayLive }: { locale: Locale; onPlayLive: () => void }) {
   const [topic, setTopic] = useState("");
   const quiz = useAiQuiz();
   const start = () => quiz.generate(topic.trim());
@@ -20,7 +20,7 @@ export function AiQuizMode({ locale }: { locale: Locale }) {
 
   if (quiz.status === "error") {
     return (
-      <AiQuizError locale={locale} code={quiz.code} error={quiz.error} onTryAgain={start} onChangeTopic={quiz.reset} />
+      <AiQuizError locale={locale} code={quiz.code} error={quiz.error} onTryAgain={start} onChangeTopic={quiz.reset} onPlayLive={onPlayLive} />
     );
   }
 
