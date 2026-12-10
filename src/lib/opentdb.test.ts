@@ -47,6 +47,13 @@ describe("toTriviaQuestions", () => {
     }
   });
 
+  it("should never put the right answer in the same place on two questions in a row", () => {
+    const fiveQuestions: OpenTdbResponse = { response_code: 0, results: Array(5).fill(SAMPLE.results[0]) };
+    // A fixed "random" makes the shuffle land the right answer in the same slot every time.
+    const slots = toTriviaQuestions(fiveQuestions, () => 0).map((question) => question.correctIndex);
+    for (let i = 1; i < slots.length; i++) expect(slots[i]).not.toBe(slots[i - 1]);
+  });
+
   it("should keep all 4 answers when shuffling", () => {
     const [question] = toTriviaQuestions(SAMPLE, () => 0.42);
     expect(question.answers.map((answer) => answer.en).sort()).toEqual(["Edward", "Ein", "Joel & Ellie", "Rocket"]);

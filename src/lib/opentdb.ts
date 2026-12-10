@@ -49,17 +49,28 @@ function bothLanguages(encoded: string) {
 export function toTriviaQuestions(data: OpenTdbResponse, random: () => number = Math.random): TriviaQuestion[] {
   if (data.response_code !== 0) throw new OpenTdbError(data.response_code);
 
+  let previousSlot = -1;
   return data.results
     .filter((item) => item.incorrect_answers.length === 3)
     .map((item, index) => {
       const answers = shuffle([item.correct_answer, ...item.incorrect_answers], random).map(bothLanguages);
       const correctText = decodeURIComponent(item.correct_answer);
+      let correctIndex = answers.findIndex((answer) => answer.en === correctText);
+
+      // A plain shuffle can land the right answer in the same slot twice in a row; move it one over.
+      if (correctIndex === previousSlot) {
+        const nextSlot = (correctIndex + 1) % answers.length;
+        [answers[correctIndex], answers[nextSlot]] = [answers[nextSlot], answers[correctIndex]];
+        correctIndex = nextSlot;
+      }
+      previousSlot = correctIndex;
+
       return {
         id: `opentdb-${index}`,
         emoji: "🎌",
         prompt: bothLanguages(item.question),
         answers: answers as TriviaQuestion["answers"],
-        correctIndex: answers.findIndex((answer) => answer.en === correctText) as TriviaQuestion["correctIndex"],
+        correctIndex: correctIndex as TriviaQuestion["correctIndex"],
       };
     });
 }
