@@ -30,7 +30,9 @@ export async function POST(request: Request) {
       { maxTokens: 3000, timeoutMs: 60_000, ...strategy },
     );
     if (!result.ok) {
-      if (result.status === 400 || result.status === 503) return Response.json({ error: result.error }, { status: result.status });
+      // The daily limit is shared by every free model, so trying the backups would only fail again.
+      const final = result.status === 400 || result.status === 503 || result.error === "daily_limit";
+      if (final) return Response.json({ error: result.error }, { status: result.status });
       failure = { status: result.status, error: result.error, reason: "" };
       continue; // busy, timeout or upstream: try the next model
     }

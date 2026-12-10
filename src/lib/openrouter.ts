@@ -42,8 +42,13 @@ export async function askOpenRouter(
       signal: AbortSignal.timeout(timeoutMs),
     });
 
-    // Free models are shared and often busy; callers tell the player to retry.
-    if (response.status === 429) return { ok: false, status: 429, error: "busy" };
+    // 429 means two different things: a model busy for a moment (retry works), or our key's free
+    // daily limit used up (retry fails until the daily reset). OpenRouter marks the second one.
+    if (response.status === 429) {
+      const body = await response.text().catch(() => "");
+      const dailyLimit = body.includes("openrouter_free_tier_daily") || body.includes("free-models-per-day");
+      return { ok: false, status: 429, error: dailyLimit ? "daily_limit" : "busy" };
+    }
 
     const data: { model?: string; choices?: { message?: { content?: string } }[] } | null = await response.json().catch(() => null);
     const text = data?.choices?.[0]?.message?.content?.trim();
