@@ -2,6 +2,10 @@
 
 A single-player trivia game for the web, in Arabic and English.
 
+**Play it live:** https://trivia-murex-nu.vercel.app
+
+Deployed on Vercel. Every merge into `main` redeploys the site, and every pull request gets its own preview link.
+
 Category: **Entertainment: Japanese Anime & Manga**, with questions loaded live from [Open Trivia DB](https://opentdb.com).
 
 ## Features
