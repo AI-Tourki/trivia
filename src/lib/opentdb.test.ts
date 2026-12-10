@@ -52,6 +52,22 @@ describe("toTriviaQuestions", () => {
     expect(question.answers.map((answer) => answer.en).sort()).toEqual(["Edward", "Ein", "Joel & Ellie", "Rocket"]);
   });
 
+  it("should use the Arabic translation when the question is in the translated pool", () => {
+    const [question] = toTriviaQuestions({
+      response_code: 0,
+      results: [
+        {
+          question: "What%20year%20did%20%22Attack%20on%20Titan%22%20first%20air%3F",
+          correct_answer: "2013",
+          incorrect_answers: ["2014", "2012", "2015"],
+        },
+      ],
+    });
+    expect(question.prompt.en).toBe('What year did "Attack on Titan" first air?');
+    expect(question.prompt.ar).not.toBe(question.prompt.en);
+    expect(question.prompt.ar.trim()).not.toBe("");
+  });
+
   it("should show the same English text in both languages when the API has no translation", () => {
     const [question] = toTriviaQuestions(SAMPLE);
     expect(question.prompt.ar).toBe(question.prompt.en);

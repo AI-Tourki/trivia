@@ -1,4 +1,7 @@
 import type { TriviaQuestion } from "@/data/questions";
+import arabicTranslations from "@/data/opentdb/anime-easy.ar.json";
+
+const ARABIC_TRANSLATIONS: Record<string, string> = arabicTranslations;
 
 // Category 31 = Entertainment: Japanese Anime & Manga.
 // encode=url3986 lets us decode with decodeURIComponent instead of parsing HTML entities.
@@ -36,10 +39,11 @@ function shuffle<T>(items: T[], random: () => number): T[] {
   return result;
 }
 
-// API text is English only: the same string is shown in both UI languages.
+// OpenTDB is English only. Arabic comes from a pre-translated snapshot of the pool
+// (src/data/opentdb/); a question added to OpenTDB later falls back to English.
 function bothLanguages(encoded: string) {
   const text = decodeURIComponent(encoded);
-  return { ar: text, en: text };
+  return { ar: ARABIC_TRANSLATIONS[text.trim()] || text, en: text };
 }
 
 export function toTriviaQuestions(data: OpenTdbResponse, random: () => number = Math.random): TriviaQuestion[] {

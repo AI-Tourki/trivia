@@ -13,7 +13,7 @@ Category: **Entertainment: Japanese Anime & Manga**, with questions loaded live 
 - Final score screen with a **Play again** button
 - Arabic (right-to-left, default) and English (left-to-right) interface, switchable at any time
 
-> **Questions are in English in both modes.** Open Trivia DB has no Arabic questions; only the interface is translated.
+> **Arabic questions:** Open Trivia DB is English only, so its whole easy Anime & Manga pool (51 questions, 251 strings) was translated once and saved in `src/data/opentdb/anime-easy.ar.json`. The game looks each question and answer up by its exact English text. A question OpenTDB adds later shows in English until it is added to that file.
 
 ## Tech stack
 
@@ -37,6 +37,8 @@ This project does **not** use a database or a backend of its own.
 | --- | --- |
 | `src/lib/opentdb.ts` | Fetches questions from OpenTDB and converts them to the game's format |
 | `src/hooks/useTriviaQuestions.ts` | Loading state, fallback, and a new set on Play again |
+| `src/data/opentdb/anime-easy.en.json` | Snapshot of OpenTDB's easy anime pool (English) |
+| `src/data/opentdb/anime-easy.ar.json` | English → Arabic translations for that pool |
 | `src/data/questions.ts` | 10 built-in fallback questions (cartoon + anime), in Arabic and English |
 | `src/lib/triviaGame.ts` | Game rules as a pure reducer (no React) |
 | `src/lib/i18n.ts` | UI text in both languages |
